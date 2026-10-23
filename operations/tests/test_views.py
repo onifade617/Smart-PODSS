@@ -33,9 +33,14 @@ class ViewTests(TestCase):
     def login(self, user):
         self.client.login(username=user.username, password=PASSWORD)
 
-    def test_login_required(self):
+    def test_anonymous_sees_public_landing_page_without_data(self):
         r = self.client.get(reverse("operations:dashboard"))
-        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r.status_code, 200)
+        self.assertTemplateUsed(r, "operations/landing.html")
+        self.assertContains(r, reverse("login"))
+        self.assertNotContains(r, self.t.name)  # no operational data on the public page
+        for name in ("recommendation_list", "cargo_list", "kpis"):
+            self.assertEqual(self.client.get(reverse(f"operations:{name}")).status_code, 302)
 
     def test_all_pages_render_for_planner(self):
         self.login(self.planner)

@@ -1,0 +1,134 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart PODSS · Port Operations Decision Support</title>
+  <meta name="description" content="Smart PODSS helps port stakeholders anticipate congestion, coordinate cargo evacuation and make evidence-based operational decisions, with every change approved by a person.">
+  <link rel="stylesheet" href="{% static 'operations/style.css' %}">
+</head>
+<body class="landing">
+
+<header class="l-header">
+  <div class="l-wrap l-header-row">
+    <a class="brand" href="{% url 'operations:dashboard' %}">Smart PODSS</a>
+    <nav class="l-nav" aria-label="Page sections">
+      <a href="#how">How it works</a>
+      <a href="#screens">See the app</a>
+      <a href="#who">Who it's for</a>
+      <a href="#trust">Built responsibly</a>
+    </nav>
+    <a class="btn btn-primary" href="{% url 'login' %}">Sign in</a>
+  </div>
+</header>
+
+<main>
+  <section class="l-hero">
+    <div class="l-wrap l-hero-grid">
+      <div>
+        <p class="l-eyebrow">Port Digitisation · Smart Port Solutions</p>
+        <h1>See port congestion coming, and act before the queues form.</h1>
+        <p class="l-lead">Smart PODSS is a decision support system for port operations. It brings together ship arrivals, terminal capacity, truck bookings and cargo clearance in one shared view, warns when a time window is heading for congestion, and recommends practical actions that an authorised operator approves.</p>
+        <div class="l-cta">
+          <a class="btn btn-primary btn-lg" href="{% url 'login' %}">Sign in to the live demo</a>
+          <a class="btn btn-lg" href="{% url 'signup' %}">Request access</a>
+        </div>
+        <p class="l-note">Working prototype running on clearly labelled <strong>synthetic data</strong>. Figures in the demo are not achieved results.</p>
+      </div>
+      <figure class="l-shot l-shot-hero">
+        <img src="{% static 'operations/img/dashboard.webp' %}" width="1360" height="960"
+             alt="Smart PODSS dashboard showing a critical congestion alert for the 20:00 window, gate queue, yard occupancy, and congestion risk by four-hour window">
+      </figure>
+    </div>
+  </section>
+
+  <section class="l-section">
+    <div class="l-wrap">
+      <h2>The problem</h2>
+      <p class="l-sub">Information about vessels, terminals, trucks and clearance is often spread across systems, calls and emails, so congestion is handled after it happens.</p>
+      <div class="l-cards l-cards-3">
+        <div class="l-card"><h3>Fragmented, late information</h3><p>Each party holds one piece of the picture. When an arrival time or release status changes, others find out late.</p></div>
+        <div class="l-card"><h3>Truck arrivals bunch together</h3><p>Too many trucks arrive in the same few hours. Queues build at the gate and spill onto access roads.</p></div>
+        <div class="l-card"><h3>Trucks arrive before cargo is ready</h3><p>Drivers queue for containers still under inspection or on hold, making wasted trips and blocking the gate.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="l-section l-alt" id="how">
+    <div class="l-wrap">
+      <h2>How it works</h2>
+      <p class="l-sub">Four steps, from data to decision. The system advises; people decide.</p>
+      <ol class="l-steps">
+        <li><span class="l-step-n">1</span><h3>Collect and check</h3><p>Authorised data on ships, gate and yard status, truck bookings and clearance is loaded and checked for missing, stale or conflicting records.</p></li>
+        <li><span class="l-step-n">2</span><h3>Forecast congestion</h3><p>For each four-hour window, a transparent rule compares expected truck arrivals with gate and handling capacity, with a range and a confidence level.</p></li>
+        <li><span class="l-step-n">3</span><h3>Recommend actions</h3><p>For busy windows it proposes ranked actions, such as re-timing trucks whose cargo is not collectable, each with its reasons, assumptions and trade-offs.</p></li>
+        <li><span class="l-step-n">4</span><h3>People decide, results are measured</h3><p>An operations planner accepts, edits or rejects each one with a reason. Truck turnaround, queue time and forecast accuracy are tracked against a baseline.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="l-section" id="screens">
+    <div class="l-wrap">
+      <h2>See the app</h2>
+      <p class="l-sub">Screens from the working prototype, using synthetic data.</p>
+      <div class="l-gallery">
+        <figure class="l-shot">
+          <img src="{% static 'operations/img/recommendation.webp' %}" width="1360" height="960" loading="lazy"
+               alt="A recommendation to re-time 23 trucks whose cargo is not yet collectable, with its reasons, assumptions, trade-offs and an accept or reject decision form">
+          <figcaption><strong>Explainable recommendations.</strong> Every suggested action shows why, what it assumes and what it costs. Nothing changes until a planner records a decision and a reason.</figcaption>
+        </figure>
+        <figure class="l-shot">
+          <img src="{% static 'operations/img/kpis.webp' %}" width="1360" height="960" loading="lazy"
+               alt="KPI page with truck turnaround, queue waiting time, cargo evacuation time, recommendation adoption and forecast quality">
+          <figcaption><strong>Measured impact.</strong> Turnaround, queue time, cargo evacuation time, adoption and forecast accuracy, compared before and after a pilot starts.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="l-section l-alt" id="who">
+    <div class="l-wrap">
+      <h2>Who it's for</h2>
+      <p class="l-sub">Each person has one role, which controls what they can see and do.</p>
+      <div class="l-cards l-cards-3">
+        <div class="l-card"><h3>Operations Planner</h3><p>Watches the warnings and approves, edits or rejects recommended actions.</p></div>
+        <div class="l-card"><h3>Truck Dispatcher</h3><p>Shares truck bookings and gate times, and sees which trucks were re-timed.</p></div>
+        <div class="l-card"><h3>Shipping Agent</h3><p>Shares ship arrival times and container details.</p></div>
+        <div class="l-card"><h3>Agency Liaison</h3><p>Records customs and agency clearance status. The agencies' decisions stay theirs.</p></div>
+        <div class="l-card"><h3>Data Administrator</h3><p>Approves new users, keeps data clean and authorised, and reviews the audit trail.</p></div>
+        <div class="l-card"><h3>Viewer</h3><p>Cargo owners and observers who follow progress without changing anything.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="l-section" id="trust">
+    <div class="l-wrap">
+      <h2>Built responsibly</h2>
+      <ul class="l-checks">
+        <li><strong>Human approval.</strong> Recommendations are advisory; an authorised operator approves every change.</li>
+        <li><strong>Transparent logic.</strong> The risk score is a published rule, not a black box, and every input is shown.</li>
+        <li><strong>Full audit trail.</strong> Every decision, data upload and account approval is recorded and cannot be edited.</li>
+        <li><strong>Role-based access.</strong> Accounts are approved individually and given the smallest role they need.</li>
+        <li><strong>No agency decisions.</strong> Customs and agency release decisions stay with the agencies.</li>
+        <li><strong>No financial features.</strong> No banking, payments, financing, fees or duties: operations only.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="l-section l-reviewer">
+    <div class="l-wrap l-reviewer-box">
+      <div>
+        <h2>Reviewing Smart PODSS?</h2>
+        <p>Sign in with the <strong>reviewer</strong> account details provided in our application. The reviewer account is read-only: you can explore every screen without changing anything.</p>
+        <p class="l-note">The demo server sleeps when idle, so the first page can take up to a minute to load.</p>
+      </div>
+      <a class="btn btn-primary btn-lg" href="{% url 'login' %}">Sign in</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer muted">
+  Smart Port Operations Decision Support System · Prototype · Operational scope only; no banking, payment, financing, duty/fee or other monetary feature.
+</footer>
+</body>
+</html>

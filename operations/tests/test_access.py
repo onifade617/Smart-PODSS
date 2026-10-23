@@ -109,3 +109,26 @@ class ReviewTests(TestCase):
         r = self.client.post(url, {"decision": "approve", "role": roles.DISPATCHER, "note": ""})
         self.assertRedirects(r, reverse("operations:access_request_list"))
         self.assertTrue(User.objects.get(username="ada").is_active)
+
+
+class ReviewerAccountTests(TestCase):
+    def test_reviewer_is_read_only_viewer(self):
+        from django.core.management import call_command
+        from io import StringIO
+        call_command("ensure_reviewer", password=PASSWORD, stdout=StringIO())
+        user = User.objects.get(username="reviewer")
+        self.assertTrue(user.is_active)
+        self.assertFalse(user.is_staff)
+        self.assertEqual(roles.user_roles(user), {roles.VIEWER})
+        self.client.login(username="reviewer", password=PASSWORD)
+        self.assertEqual(self.client.get(reverse("operations:audit_log")).status_code, 403)
+        self.assertEqual(self.client.post(reverse("operations:run_forecast")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("operations:ingest")).status_code, 302)
+
+    def test_rerun_updates_password(self):
+        from django.core.management import call_command
+        from io import StringIO
+        call_command("ensure_reviewer", password=PASSWORD, stdout=StringIO())
+        call_command("ensure_reviewer", password="New-Reviewer-Pass-1", stdout=StringIO())
+        self.assertEqual(User.objects.filter(username="reviewer").count(), 1)
+        self.assertTrue(self.client.login(username="reviewer", password="New-Reviewer-Pass-1"))

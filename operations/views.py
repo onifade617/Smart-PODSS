@@ -39,8 +39,10 @@ def _paginate(request, qs, per_page=50):
     return Paginator(qs, per_page).get_page(request.GET.get("page"))
 
 
-@login_required
 def dashboard(request):
+    if not request.user.is_authenticated:
+        # Public landing page; it shows no operational data.
+        return render(request, "operations/landing.html")
     terminal, terminals = _terminal(request)
     if terminal is None:
         return _no_terminal(request)

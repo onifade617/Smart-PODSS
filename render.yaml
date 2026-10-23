@@ -34,3 +34,6 @@ services:
         value: "1"
       - key: PODSS_DEMO_PASSWORD
         sync: false
+      # Read-only reviewer login (username "reviewer", Viewer role).
+      - key: PODSS_REVIEWER_PASSWORD
+        sync: false

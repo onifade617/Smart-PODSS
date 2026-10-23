@@ -24,3 +24,8 @@ fi
 if [ "$PODSS_SEED_DEMO" = "1" ]; then
   python manage.py seed_demo --password "${PODSS_DEMO_PASSWORD:?Set PODSS_DEMO_PASSWORD to seed demo users}"
 fi
+
+# Read-only reviewer login (Viewer role) for programme assessors.
+if [ -n "$PODSS_REVIEWER_PASSWORD" ]; then
+  python manage.py ensure_reviewer
+fi
