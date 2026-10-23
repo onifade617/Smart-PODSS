@@ -1,0 +1,39 @@
+# Render Blueprint: New > Blueprint, then pick this repository.
+databases:
+  - name: smart-podss-db
+    databaseName: podss
+    user: podss
+    plan: free
+
+services:
+  - type: web
+    name: smart-podss
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn podss.wsgi:application --workers 2 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smart-podss-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: PODSS_TIME_ZONE
+        value: Africa/Lagos
+      # First admin account (created on first deploy only).
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      # Demo data: set to 1 to (re)load synthetic data on the next deploy.
+      - key: PODSS_SEED_DEMO
+        value: "1"
+      - key: PODSS_DEMO_PASSWORD
+        sync: false

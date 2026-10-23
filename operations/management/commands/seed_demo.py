@@ -79,7 +79,7 @@ class Command(BaseCommand):
         self.stdout.write("Demo users (password: %s):" % opts["password"])
         for username, role in DEMO_USERS:
             self.stdout.write(f"  {username:<11} {role}")
-        self.stdout.write("  admin       superuser (Django admin)")
+        self.stdout.write("  admin       superuser (Django admin; existing password kept if it already existed)")
 
     # --- setup -------------------------------------------------------------
     def _wipe(self):
@@ -96,10 +96,9 @@ class Command(BaseCommand):
             user.set_password(password)
             user.save()
             user.groups.set([Group.objects.get(name=role)])
-        admin, _ = User.objects.get_or_create(username="admin", defaults={"email": ""})
-        admin.is_staff = admin.is_superuser = True
-        admin.set_password(password)
-        admin.save()
+        # Never overwrite an existing admin (e.g. one created at deploy time).
+        if not User.objects.filter(username="admin").exists():
+            User.objects.create_superuser("admin", email="", password=password)
 
     def _sources(self):
         common = dict(owner="PODSS project team (synthetic demo)", is_synthetic=True, access_authorized=True,
