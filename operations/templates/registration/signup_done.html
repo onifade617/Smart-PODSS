@@ -1,0 +1,10 @@
+{% extends "operations/base.html" %}
+{% block title %}Request sent{% endblock %}
+{% block content %}
+<section class="card login">
+  <h1>Request sent</h1>
+  <p>Thank you. A Data Administrator will check your details and confirm your role.</p>
+  <p>You can sign in once you are approved. If you try before then, the sign-in page tells you your request is still waiting.</p>
+  <p><a class="btn" href="{% url 'login' %}">Go to sign in</a></p>
+</section>
+{% endblock %}

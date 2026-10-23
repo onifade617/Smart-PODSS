@@ -1,0 +1,1 @@
+<span class="risk risk-{{ level }}"><span class="risk-icon" aria-hidden="true">{% if level == "low" %}✓{% elif level == "medium" %}!{% elif level == "high" %}▲{% else %}■{% endif %}</span>{{ label|default:level|capfirst }}</span>

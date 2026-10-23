@@ -1,0 +1,170 @@
+{% extends "operations/base.html" %}
+{% block title %}Operations dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ terminal.name }} <span class="muted">({{ terminal.code }})</span></h1>
+    <p class="muted">Shared operations view · {{ now|date:"D d M Y, H:i" }}</p>
+  </div>
+  <div class="actions">
+    {% if terminals.count > 1 %}
+    <form method="get"><select name="terminal" onchange="this.form.submit()">
+      {% for t in terminals %}<option value="{{ t.code }}" {% if t == terminal %}selected{% endif %}>{{ t.code }}</option>{% endfor %}
+    </select></form>
+    {% endif %}
+    {% if can_run_forecast %}
+    <form method="post" action="{% url 'operations:run_forecast' %}">{% csrf_token %}<button type="submit" class="btn btn-primary">Refresh forecast</button></form>
+    {% endif %}
+  </div>
+</div>
+
+{% if alerts %}
+<section class="alert-box" aria-label="Congestion alerts">
+  <h2><span aria-hidden="true">▲</span> {{ alerts|length }} window{{ alerts|length|pluralize }} at high or critical congestion risk</h2>
+  <ul>
+    {% for f in alerts %}
+    <li><a href="{% url 'operations:forecast_detail' f.pk %}">{{ f.window_start|date:"D H:i" }}-{{ f.window_end|date:"H:i" }}</a>:
+      {{ f.expected_arrivals|floatformat:0 }} trucks expected vs capacity {{ f.capacity|floatformat:0 }} ({{ f.utilisation_pct }}%){% if f.not_ready_count %}, {{ f.not_ready_count }} for cargo not yet collectable{% endif %}.</li>
+    {% endfor %}
+  </ul>
+  {% if open_recs %}<p><a href="{% url 'operations:recommendation_list' %}">Review {{ pending_recommendations }} recommendation{{ pending_recommendations|pluralize }} →</a></p>{% endif %}
+</section>
+{% endif %}
+
+<section class="tiles">
+  <div class="tile">
+    <div class="tile-label">Gate queue</div>
+    {% if status %}
+    <div class="tile-value">{{ status.gate_queue_trucks }} <span class="tile-unit">trucks</span></div>
+    <div class="tile-sub">{{ status.gate_lanes_open }} of {{ terminal.gate_lanes }} lanes open</div>
+    {% else %}<div class="tile-value muted">-</div>{% endif %}
+  </div>
+  <div class="tile">
+    <div class="tile-label">Yard occupancy</div>
+    {% if status %}
+    <div class="tile-value">{{ status.yard_occupancy_pct|floatformat:0 }}%</div>
+    <div class="meter" role="img" aria-label="Yard occupancy {{ status.yard_occupancy_pct|floatformat:0 }} percent">
+      <span class="meter-fill {% if status.yard_occupancy_pct >= 90 %}sev-critical{% elif status.yard_occupancy_pct >= 80 %}sev-warning{% endif %}" style="width: {{ status.yard_occupancy_pct|floatformat:0 }}%"></span>
+    </div>
+    <div class="tile-sub">{{ status.yard_occupancy_teu }} / {{ terminal.yard_capacity_teu }} TEU</div>
+    {% else %}<div class="tile-value muted">-</div>{% endif %}
+  </div>
+  <div class="tile">
+    <div class="tile-label">Handling equipment available</div>
+    {% if status %}
+    <div class="tile-value">{{ status.equipment_available }} <span class="tile-unit">of {{ terminal.handling_equipment_total }}</span></div>
+    <div class="tile-sub">{{ status.equipment_pct|floatformat:0 }}% available</div>
+    {% else %}<div class="tile-value muted">-</div>{% endif %}
+  </div>
+  <div class="tile">
+    <div class="tile-label">Cargo collectable now</div>
+    <div class="tile-value">{{ collectable }} <span class="tile-unit">of {{ cargo_total }}</span></div>
+    <div class="tile-sub">ready and released, in terminal</div>
+  </div>
+  <div class="tile">
+    <div class="tile-label">Data freshness</div>
+    <div class="tile-value">{% if dq.freshness_pct is not None %}{{ dq.freshness_pct|floatformat:0 }}%{% else %}-{% endif %}</div>
+    <div class="tile-sub"><a href="{% url 'operations:data_quality' %}">{{ dq.issues|length }} data issue{{ dq.issues|length|pluralize }}</a></div>
+  </div>
+</section>
+<p class="freshness {% if status_stale %}is-stale{% endif %}">
+  {% if status %}Terminal status observed {{ status.observed_at|date:"D H:i" }} ({{ status.observed_at|timesince }} ago) from {{ status.source.name }}.
+  {% if status_stale %}<strong>Stale:</strong> forecasts using it have low confidence.{% endif %}
+  {% else %}<strong>No terminal status recorded.</strong>{% endif %}
+</p>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Congestion risk by window</h2>
+    {% if forecast_generated_at %}<span class="muted">Rule-based risk score · generated {{ forecast_generated_at|date:"D H:i" }}</span>{% endif %}
+  </div>
+  {% if forecasts %}
+  <table class="table">
+    <thead><tr><th>Window</th><th>Risk</th><th class="num">Scheduled</th><th class="num">Expected (range)</th><th class="num">Capacity</th><th class="wide">Utilisation</th><th class="num">Not collectable</th><th>Confidence</th></tr></thead>
+    <tbody>
+    {% for f in forecasts %}
+      <tr>
+        <td><a href="{% url 'operations:forecast_detail' f.pk %}">{{ f.window_start|date:"D H:i" }}-{{ f.window_end|date:"H:i" }}</a></td>
+        <td>{% include "operations/_risk.html" with level=f.risk_level label=f.get_risk_level_display %}</td>
+        <td class="num">{{ f.scheduled_appointments }}</td>
+        <td class="num">{{ f.expected_arrivals|floatformat:0 }} <span class="muted">({{ f.expected_low|floatformat:0 }}-{{ f.expected_high|floatformat:0 }})</span></td>
+        <td class="num">{{ f.capacity|floatformat:0 }}</td>
+        <td class="wide">
+          <div class="util" title="{{ f.utilisation_pct }}% of capacity">
+            <div class="meter"><span class="meter-fill sev-{{ f.risk_level }}" style="width: {% widthratio f.utilisation scale 100 %}%"></span><span class="meter-mark" style="left: {% widthratio 1 scale 100 %}%" aria-hidden="true"></span></div>
+            <span class="util-value">{{ f.utilisation_pct }}%</span>
+          </div>
+        </td>
+        <td class="num">{{ f.not_ready_count }}</td>
+        <td>{{ f.get_confidence_display }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted small">The vertical tick on each bar marks 100% of estimated gate/handling capacity. Ranges come from show-up variability; they are not a trained model's prediction interval.</p>
+  {% else %}
+  <p class="muted">No forecast yet.{% if can_run_forecast %} Use "Refresh forecast".{% endif %}</p>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Awaiting decision</h2><a href="{% url 'operations:recommendation_list' %}">All →</a></div>
+    {% for r in open_recs %}
+      <div class="rec-row">
+        <a href="{% url 'operations:recommendation_detail' r.pk %}">#{{ r.rank }} · {{ r.title }}</a>
+        <div class="muted small">{{ r.forecast.window_start|date:"D H:i" }} window · {{ r.get_confidence_display }} confidence · {{ r.proposed_changes|length }} change{{ r.proposed_changes|length|pluralize }}</div>
+      </div>
+    {% empty %}
+      <p class="muted">No open recommendations.</p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Trucks booked before cargo is collectable</h2><span class="muted">{{ early_trucks_count }} in next 24h</span></div>
+    {% if early_trucks %}
+    <table class="table compact">
+      <thead><tr><th>Slot</th><th>Truck</th><th>Container</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for a in early_trucks %}
+        <tr><td>{{ a.window_start|date:"D H:i" }}</td><td>{{ a.truck_plate }}</td><td>{{ a.cargo.container_id }}</td>
+          <td class="small">{{ a.cargo.get_readiness_display }} · {{ a.cargo.get_clearance_display }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">None.</p>{% endif %}
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Cargo readiness</h2><a href="{% url 'operations:cargo_list' %}">Cargo →</a></div>
+    <table class="table compact">
+      <tbody>
+      {% for label, n in readiness %}<tr><td>{{ label }}</td><td class="num">{{ n }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <h3>Clearance status <span class="muted small">(recorded from agencies)</span></h3>
+    <table class="table compact">
+      <tbody>
+      {% for label, n in clearance %}<tr><td>{{ label }}</td><td class="num">{{ n }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Vessels: in port and arriving (72h)</h2><a href="{% url 'operations:vessel_list' %}">Vessels →</a></div>
+    <table class="table compact">
+      <thead><tr><th>Vessel</th><th>ETA</th><th>vs plan</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for v in vessels %}
+        <tr><td>{{ v.name }}</td><td>{{ v.eta|date:"D H:i"|default:"-" }}</td>
+          <td class="small">{% if not v.eta %}-{% elif v.eta > v.planned_arrival %}{{ v.eta|timeuntil:v.planned_arrival }} late{% elif v.eta < v.planned_arrival %}{{ v.planned_arrival|timeuntil:v.eta }} early{% else %}on plan{% endif %}</td>
+          <td>{{ v.get_status_display }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">No vessels in this period.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

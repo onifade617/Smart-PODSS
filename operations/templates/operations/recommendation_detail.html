@@ -1,0 +1,81 @@
+{% extends "operations/base.html" %}
+{% load podss_tags %}
+{% block title %}Recommendation #{{ rec.pk }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'operations:recommendation_list' %}">← Recommendations</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ rec.title }}</h1>
+    <p class="muted">Rank #{{ rec.rank }} for the <a href="{% url 'operations:forecast_detail' rec.forecast.pk %}">{{ rec.forecast.window_start|date:"D d M H:i" }} window</a>
+      · {% include "operations/_risk.html" with level=rec.forecast.risk_level label=rec.forecast.get_risk_level_display %} risk
+      · {{ rec.get_confidence_display }} confidence · {{ rec.get_action_display }}</p>
+  </div>
+  <div class="status-pill">{{ rec.get_status_display }}</div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Why</h2><p>{{ rec.rationale }}</p>
+    <h3>Assumptions</h3><p>{{ rec.assumptions|default:"-" }}</p>
+    <h3>Trade-offs</h3><p>{{ rec.tradeoffs|default:"-" }}</p>
+  </section>
+
+  <section class="card">
+    {% if form %}
+      <h2>Decision</h2>
+      <form method="post" id="decision-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <fieldset class="radio-row">
+          <legend>Decision</legend>
+          {% for radio in form.decision %}<label>{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
+        </fieldset>
+        {% if form.changes %}
+        {{ form.changes.errors }}
+        <p class="muted small">{{ rec.proposed_changes|length }} change{{ rec.proposed_changes|length|pluralize }} listed below. {{ form.changes.help_text }}</p>
+        {% endif %}
+        <label for="{{ form.reason.id_for_label }}"><strong>Reason</strong></label>
+        {{ form.reason.errors }}
+        {{ form.reason }}
+        <p class="muted small">{{ form.reason.help_text }}</p>
+        <button type="submit" class="btn btn-primary">Record decision</button>
+        {% if shadow_mode %}<p class="muted small">Shadow mode is on: the decision will be logged but appointments will not change.</p>{% endif %}
+      </form>
+    {% elif rec.is_open %}
+      <h2>Decision</h2>
+      <p class="muted">Awaiting a decision by an Operations Planner. Your role can view but not decide.</p>
+    {% else %}
+      <h2>Decision record</h2>
+      <table class="table compact kv"><tbody>
+        <tr><th>Outcome</th><td>{{ rec.get_status_display }}</td></tr>
+        {% if rec.decided_at %}
+        <tr><th>By</th><td>{{ rec.decided_by|default:"-" }}</td></tr>
+        <tr><th>At</th><td>{{ rec.decided_at|date:"D d M Y H:i" }}</td></tr>
+        <tr><th>Reason</th><td>{{ rec.decision_reason }}</td></tr>
+        <tr><th>Shadow mode</th><td>{{ rec.shadow_mode|yesno:"Yes - logged only,No" }}</td></tr>
+        {% endif %}
+      </tbody></table>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>{% if rec.applied_changes %}Changes and outcome{% else %}Proposed changes{% endif %}</h2>
+  {% with rows=rec.applied_changes|default:rec.proposed_changes %}
+  {% if rows %}
+  <table class="table compact">
+    <thead><tr>{% if form.changes %}<th><input type="checkbox" checked aria-label="Select all" onclick="document.querySelectorAll('input[form=decision-form][name=changes]').forEach(function(c){c.checked=this.checked}, this)"></th>{% endif %}<th>Appointment</th><th>Truck</th><th>Container</th><th>From</th><th>To</th><th>Reason</th>{% if rec.applied_changes %}<th>Outcome</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for c in rows %}
+      <tr>{% if form.changes %}<td><input type="checkbox" form="decision-form" name="changes" value="{{ c.appointment_id }}" aria-label="Apply change to {{ c.reference }}" {% if not form.is_bound or c.appointment_id|stringformat:"s" in form.changes.value %}checked{% endif %}></td>{% endif %}<td>{{ c.reference }}</td><td>{{ c.truck_plate }}</td><td>{{ c.container_id|default:"-" }}</td>
+        <td>{{ c.from_start|isodt|date:"D d M H:i" }}</td><td>{{ c.to_start|isodt|date:"D d M H:i" }}</td>
+        <td class="small">{{ c.reason }}</td>{% if rec.applied_changes %}<td class="small">{{ c.outcome }}</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">This recommendation does not change any booking; accepting it records acknowledgement and escalation.</p>
+  {% endif %}
+  {% endwith %}
+</section>
+{% endblock %}

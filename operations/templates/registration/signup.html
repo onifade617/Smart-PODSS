@@ -1,0 +1,45 @@
+{% extends "operations/base.html" %}
+{% block title %}Request access{% endblock %}
+{% block content %}
+<section class="card signup">
+  <h1>Request access to Smart PODSS</h1>
+  <p class="muted">Fill in this form. A Data Administrator checks it and confirms your role. You can sign in once you are approved.</p>
+  <form method="post" class="stack" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <h2>About you</h2>
+    <div class="form-grid">
+      {% with f=form.first_name %}{% include "registration/_field.html" %}{% endwith %}
+      {% with f=form.last_name %}{% include "registration/_field.html" %}{% endwith %}
+      {% with f=form.email %}{% include "registration/_field.html" %}{% endwith %}
+      {% with f=form.phone %}{% include "registration/_field.html" %}{% endwith %}
+      {% with f=form.organisation %}{% include "registration/_field.html" %}{% endwith %}
+      {% with f=form.job_title %}{% include "registration/_field.html" %}{% endwith %}
+    </div>
+
+    <h2>Your role</h2>
+    <p class="muted small">{{ form.requested_role.help_text }}</p>
+    {{ form.requested_role.errors }}
+    <div class="role-options">
+      {% for radio in form.requested_role %}
+      <label class="role-option">
+        {{ radio.tag }}
+        <span><strong>{{ radio.choice_label }}</strong>
+          <span class="muted small">{% for role, desc in role_descriptions.items %}{% if role == radio.data.value %}{{ desc }}{% endif %}{% endfor %}</span></span>
+      </label>
+      {% endfor %}
+    </div>
+    {% with f=form.justification %}{% include "registration/_field.html" %}{% endwith %}
+
+    <h2>Sign-in details</h2>
+    <div class="form-grid">
+      {% with f=form.username %}{% include "registration/_field.html" %}{% endwith %}
+      <div></div>
+      {% with f=form.password1 %}{% include "registration/_field.html" %}{% endwith %}
+      {% with f=form.password2 %}{% include "registration/_field.html" %}{% endwith %}
+    </div>
+    <button class="btn btn-primary" type="submit">Send request</button>
+    <p class="small">Already approved? <a href="{% url 'login' %}">Sign in</a></p>
+  </form>
+</section>
+{% endblock %}

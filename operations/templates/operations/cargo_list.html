@@ -1,0 +1,31 @@
+{% extends "operations/base.html" %}
+{% block title %}Cargo{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Cargo readiness and clearance</h1>
+  <form method="get" class="filters">
+    <input type="search" name="q" value="{{ q }}" placeholder="Container or consignee">
+    <select name="readiness"><option value="">Any readiness</option>{% for v, l in readiness_choices %}<option value="{{ v }}" {% if readiness == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <select name="clearance"><option value="">Any clearance</option>{% for v, l in clearance_choices %}<option value="{{ v }}" {% if clearance == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+</div>
+<p class="muted small">Clearance status is recorded from customs and relevant agencies. PODSS displays it; it does not decide it.</p>
+<table class="table">
+  <thead><tr><th>Container</th><th>Vessel</th><th>Consignee</th><th>Size</th><th>Priority</th><th>Readiness</th><th>Clearance</th><th>Ready at</th><th>Exited</th><th>Last updated</th></tr></thead>
+  <tbody>
+  {% for c in page %}
+    <tr>
+      <td>{{ c.container_id }}</td><td>{{ c.vessel.name|default:"-" }}</td><td>{{ c.consignee|default:"-" }}</td>
+      <td>{{ c.size_teu }} TEU</td><td>{{ c.get_priority_display }}</td>
+      <td>{% if c.is_collectable %}<strong>✓ {{ c.get_readiness_display }}</strong>{% else %}{{ c.get_readiness_display }}{% endif %}</td>
+      <td>{{ c.get_clearance_display }}</td>
+      <td>{{ c.ready_at|date:"d M H:i"|default:"-" }}</td><td>{{ c.exited_at|date:"d M H:i"|default:"-" }}</td>
+      <td class="small {% if c.stale %}stale{% endif %}">{{ c.last_updated|date:"d M H:i" }}{% if c.stale %} · stale{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="10" class="muted">No cargo records.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "operations/_pagination.html" %}
+{% endblock %}

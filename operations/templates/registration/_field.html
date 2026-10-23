@@ -1,0 +1,6 @@
+<div class="field">
+  <label for="{{ f.id_for_label }}">{{ f.label }}{% if not f.field.required %} <span class="muted small">(optional)</span>{% endif %}</label>
+  {{ f }}
+  {% if f.help_text %}<div class="helptext">{{ f.help_text|safe }}</div>{% endif %}
+  {{ f.errors }}
+</div>

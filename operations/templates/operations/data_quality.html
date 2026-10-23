@@ -1,0 +1,52 @@
+{% extends "operations/base.html" %}
+{% block title %}Data quality{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Data quality</h1>
+    <p class="muted">Missing, stale and conflicting records across current operational data.</p>
+  </div>
+</div>
+
+<section class="tiles">
+  <div class="tile"><div class="tile-label">Records checked</div><div class="tile-value">{{ dq.total_records }}</div></div>
+  <div class="tile"><div class="tile-label">Fresh</div><div class="tile-value">{{ dq.freshness_pct|default:"-" }}%</div></div>
+  <div class="tile"><div class="tile-label">Complete</div><div class="tile-value">{{ dq.completeness_pct|default:"-" }}%</div></div>
+  <div class="tile"><div class="tile-label">Conflicts</div><div class="tile-value">{{ dq.by_kind.conflict }}</div></div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Issues ({{ issue_total }})</h2>
+    <nav class="tabs">
+      <a href="?" {% if not kind %}aria-current="page"{% endif %}>All</a>
+      <a href="?kind=missing" {% if kind == "missing" %}aria-current="page"{% endif %}>Missing ({{ dq.by_kind.missing }})</a>
+      <a href="?kind=stale" {% if kind == "stale" %}aria-current="page"{% endif %}>Stale ({{ dq.by_kind.stale }})</a>
+      <a href="?kind=conflict" {% if kind == "conflict" %}aria-current="page"{% endif %}>Conflict ({{ dq.by_kind.conflict }})</a>
+    </nav>
+  </div>
+  <table class="table compact">
+    <thead><tr><th>Type</th><th>Entity</th><th>Reference</th><th>Problem</th></tr></thead>
+    <tbody>
+    {% for i in issues %}
+      <tr><td>{{ i.kind|capfirst }}</td><td>{{ i.entity }}</td><td>{{ i.ref }}</td><td>{{ i.message }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">No issues found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if issue_total > 500 %}<p class="muted small">Showing the first 500.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Data sources</h2>
+  <table class="table compact">
+    <thead><tr><th>Source</th><th>Owner</th><th>Lawful purpose</th><th class="num">Refresh (min)</th><th>Access authorized</th><th class="num">Retention (days)</th><th>Synthetic</th></tr></thead>
+    <tbody>
+    {% for s in sources %}
+      <tr><td>{{ s.name }}</td><td>{{ s.owner }}</td><td class="small">{{ s.lawful_purpose|default:"-" }}</td><td class="num">{{ s.expected_refresh_minutes }}</td>
+        <td>{{ s.access_authorized|yesno:"Yes,No" }}</td><td class="num">{{ s.retention_days }}</td><td>{{ s.is_synthetic|yesno:"Yes,No" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

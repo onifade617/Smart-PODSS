@@ -1,0 +1,29 @@
+{% extends "operations/base.html" %}
+{% block title %}Access requests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Access requests</h1>
+    <p class="muted">People who asked for an account. Nobody can sign in until you approve them and give them a role.</p>
+  </div>
+  <nav class="tabs">
+    {% for value, label in statuses %}<a href="?status={{ value }}" {% if status == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+</div>
+<table class="table">
+  <thead><tr><th>Requested</th><th>Name</th><th>Username</th><th>Organisation</th><th>Role asked for</th><th>Status</th><th>Reviewed</th></tr></thead>
+  <tbody>
+  {% for r in page %}
+    <tr>
+      <td>{{ r.created_at|date:"d M Y H:i" }}</td>
+      <td><a href="{% url 'operations:access_request_review' r.pk %}">{{ r.user.get_full_name|default:r.user.username }}</a></td>
+      <td>{{ r.user.username }}</td><td>{{ r.organisation }}</td><td>{{ r.requested_role }}</td>
+      <td>{{ r.get_status_display }}{% if r.granted_role and r.granted_role != r.requested_role %} <span class="muted small">as {{ r.granted_role }}</span>{% endif %}</td>
+      <td class="small">{% if r.reviewed_at %}{{ r.reviewed_by }} · {{ r.reviewed_at|date:"d M H:i" }}{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="muted">No requests here.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "operations/_pagination.html" %}
+{% endblock %}

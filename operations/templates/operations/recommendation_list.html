@@ -1,0 +1,29 @@
+{% extends "operations/base.html" %}
+{% block title %}Recommendations{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Recommendations</h1>
+  <nav class="tabs">
+    {% for value, label in statuses %}<a href="?status={{ value }}" {% if status == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+</div>
+<p class="muted">Ranked, advisory actions for high/critical risk windows. Nothing changes until an operations planner accepts or edits a recommendation.</p>
+<table class="table">
+  <thead><tr><th>Window</th><th>Rank</th><th>Recommendation</th><th>Changes</th><th>Confidence</th><th>Status</th><th>Decided</th></tr></thead>
+  <tbody>
+  {% for r in page %}
+    <tr>
+      <td>{{ r.forecast.window_start|date:"D H:i" }}</td>
+      <td class="num">#{{ r.rank }}</td>
+      <td><a href="{% url 'operations:recommendation_detail' r.pk %}">{{ r.title }}</a></td>
+      <td class="num">{{ r.proposed_changes|length }}</td>
+      <td>{{ r.get_confidence_display }}</td>
+      <td>{{ r.get_status_display }}</td>
+      <td class="small">{% if r.decided_at %}{{ r.decided_by }} · {{ r.decided_at|date:"d M H:i" }}{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="muted">Nothing here.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "operations/_pagination.html" %}
+{% endblock %}

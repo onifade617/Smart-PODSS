@@ -1,0 +1,68 @@
+{% extends "operations/base.html" %}
+{% block title %}KPIs{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>KPIs and measurement</h1>
+    <p class="muted">Computed from recorded event timestamps. Set targets only after a baseline is measured.</p>
+  </div>
+  <form method="get" class="filters">
+    <label for="pilot_start">Pilot start</label>
+    <input type="date" id="pilot_start" name="pilot_start" value="{{ pilot_start_value }}">
+    <button class="btn" type="submit">Compare baseline vs pilot</button>
+  </form>
+</div>
+
+<section class="card">
+  <table class="table kpi-table">
+    <thead>
+      <tr><th>KPI</th><th>Definition</th>{% for label, p in report.periods %}<th class="num">{{ label }}<div class="muted small">{{ p.start|date:"d M" }}-{{ p.end|date:"d M" }}</div></th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      <tr><th>Truck turnaround (median / p90)</th><td class="small">Arrival to gate-out</td>
+        {% for label, p in report.periods %}<td class="num">{% if p.turnaround.n %}{{ p.turnaround.median|floatformat:0 }} / {{ p.turnaround.p90|floatformat:0 }} min<div class="muted small">n={{ p.turnaround.n }}</div>{% else %}-{% endif %}</td>{% endfor %}</tr>
+      <tr><th>Queue waiting time (median / p90)</th><td class="small">Arrival to gate-in</td>
+        {% for label, p in report.periods %}<td class="num">{% if p.queue_wait.n %}{{ p.queue_wait.median|floatformat:0 }} / {{ p.queue_wait.p90|floatformat:0 }} min<div class="muted small">n={{ p.queue_wait.n }}</div>{% else %}-{% endif %}</td>{% endfor %}</tr>
+      <tr><th>Cargo evacuation time (median / p90)</th><td class="small">Readiness milestone to terminal exit</td>
+        {% for label, p in report.periods %}<td class="num">{% if p.evacuation.n %}{{ p.evacuation.median|floatformat:1 }} / {{ p.evacuation.p90|floatformat:1 }} h<div class="muted small">n={{ p.evacuation.n }}</div>{% else %}-{% endif %}</td>{% endfor %}</tr>
+      <tr><th>Recommendation adoption</th><td class="small">Accepted or edited ÷ decided</td>
+        {% for label, p in report.periods %}<td class="num">{% if p.adoption.decided %}{{ p.adoption.adoption_pct|floatformat:0 }}%<div class="muted small">{{ p.adoption.accepted }} accepted · {{ p.adoption.edited }} edited · {{ p.adoption.rejected }} rejected</div>{% else %}-<div class="muted small">no decisions yet</div>{% endif %}</td>{% endfor %}</tr>
+      <tr><th>Congestion forecast quality</th><td class="small">Pre-window forecast vs observed arrivals; event = ≥90% of capacity</td>
+        {% for label, p in report.periods %}<td class="num">{% if p.forecast.windows %}
+          MAE {{ p.forecast.mae }} trucks
+          <div class="muted small">{{ p.forecast.in_range_pct|floatformat:0 }}% within range · precision {{ p.forecast.precision_pct|default:"n/a" }}{% if p.forecast.precision_pct is not None %}%{% endif %} · recall {{ p.forecast.recall_pct|default:"n/a" }}{% if p.forecast.recall_pct is not None %}%{% endif %}</div>
+          <div class="muted small">{{ p.forecast.windows }} windows · {{ p.forecast.congested_windows }} congested</div>
+        {% else %}-<div class="muted small">no evaluated windows</div>{% endif %}</td>{% endfor %}</tr>
+      <tr><th>Data freshness / completeness</th><td class="small">Records updated on time / with required fields (current)</td>
+        <td class="num" colspan="{{ report.periods|length }}">{{ report.data_quality.freshness_pct|default:"-" }}% / {{ report.data_quality.completeness_pct|default:"-" }}%
+          <div class="muted small"><a href="{% url 'operations:data_quality' %}">{{ report.data_quality.issues|length }} issues</a></div></td></tr>
+    </tbody>
+  </table>
+  {% if not report.pilot_start %}<p class="muted small">Choose a pilot start date to split measurements into baseline (before) and pilot (after). The default can be set with <code>PODSS_PILOT_START</code>.</p>{% endif %}
+</section>
+
+{% with last=report.periods|last %}
+{% with fq=last.1.forecast %}
+{% if fq.rows %}
+<section class="card">
+  <h2>Recent forecast evaluation <span class="muted small">({{ last.0 }})</span></h2>
+  <table class="table compact">
+    <thead><tr><th>Window</th><th>Forecast risk</th><th class="num">Expected (range)</th><th class="num">Actual arrivals</th><th class="num">Actual utilisation</th><th>Outcome</th></tr></thead>
+    <tbody>
+    {% for r in fq.rows %}
+      <tr>
+        <td>{{ r.forecast.window_start|date:"D d M H:i" }}</td>
+        <td>{% include "operations/_risk.html" with level=r.forecast.risk_level label=r.forecast.get_risk_level_display %}</td>
+        <td class="num">{{ r.forecast.expected_arrivals|floatformat:0 }} ({{ r.forecast.expected_low|floatformat:0 }}-{{ r.forecast.expected_high|floatformat:0 }})</td>
+        <td class="num">{{ r.actual }}</td>
+        <td class="num">{{ r.actual_util_pct }}%</td>
+        <td class="small">{% if r.predicted and r.observed %}Congestion correctly flagged{% elif r.predicted %}False alarm{% elif r.observed %}Missed congestion{% else %}Correctly not flagged{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endwith %}
+{% endwith %}
+{% endblock %}

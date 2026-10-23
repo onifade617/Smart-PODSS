@@ -1,0 +1,16 @@
+{% extends "operations/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="card login">
+  <h1>Smart PODSS</h1>
+  <p class="muted">Port Operations Decision Support System</p>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary" type="submit">Sign in</button>
+  </form>
+  <p class="small">New to PODSS? <a href="{% url 'signup' %}">Request access</a>. A Data Administrator approves each account and confirms your role.</p>
+</section>
+{% endblock %}

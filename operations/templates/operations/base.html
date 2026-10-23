@@ -1,0 +1,55 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart PODSS{% endblock %} · Smart PODSS</title>
+  <link rel="stylesheet" href="{% static 'operations/style.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+  {% if synthetic_data %}
+  <div class="banner banner-synthetic" role="status">
+    <strong>Prototype - synthetic data.</strong> Records are generated for demonstration and are not real port data. Figures shown are not achieved results.
+  </div>
+  {% endif %}
+  {% if shadow_mode %}
+  <div class="banner banner-shadow" role="status">
+    <strong>Shadow mode.</strong> Decisions are logged for evaluation but not applied to appointments.
+  </div>
+  {% endif %}
+  <header class="topbar">
+    <a class="brand" href="{% url 'operations:dashboard' %}">Smart PODSS</a>
+    <nav class="nav">
+      {% url 'operations:dashboard' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Dashboard</a>
+      {% url 'operations:recommendation_list' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Recommendations{% if pending_recommendations %} <span class="count">{{ pending_recommendations }}</span>{% endif %}</a>
+      {% url 'operations:vessel_list' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Vessels</a>
+      {% url 'operations:cargo_list' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Cargo</a>
+      {% url 'operations:appointment_list' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Trucks</a>
+      {% url 'operations:kpis' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>KPIs</a>
+      {% url 'operations:data_quality' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Data quality</a>
+      {% if can_ingest %}{% url 'operations:ingest' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Upload data</a>{% endif %}
+      {% if can_approve_access %}{% url 'operations:access_request_list' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Access requests{% if pending_access_requests %} <span class="count">{{ pending_access_requests }}</span>{% endif %}</a>{% endif %}
+      {% if can_view_audit %}{% url 'operations:audit_log' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Audit</a>{% endif %}
+    </nav>
+    <div class="user">
+      <span class="muted">{{ user.get_username }}{% if user_roles %} · {{ user_roles|join:", " }}{% endif %}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Sign out</button></form>
+    </div>
+  </header>
+{% endif %}
+
+<main class="container">
+  {% for message in messages %}
+    <div class="msg msg-{{ message.tags }}" role="alert">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer muted">
+  Smart Port Operations Decision Support System · operational scope only - no banking, payment, financing, duty/fee or other monetary feature.
+  Recommendations are advisory; PODSS never makes customs or agency release decisions.
+  · <a href="{% url 'operations:about' %}">About &amp; scope</a>
+</footer>
+</body>
+</html>

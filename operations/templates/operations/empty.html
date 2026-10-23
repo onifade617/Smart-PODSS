@@ -1,0 +1,6 @@
+{% extends "operations/base.html" %}
+{% block content %}
+<h1>No terminal configured</h1>
+<p>Create the pilot terminal in the <a href="{% url 'admin:index' %}">admin</a>, or load demo data with:</p>
+<pre><code>python manage.py seed_demo</code></pre>
+{% endblock %}

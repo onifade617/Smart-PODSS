@@ -1,0 +1,51 @@
+{% extends "operations/base.html" %}
+{% block title %}Review access request{% endblock %}
+{% block content %}
+<p><a href="{% url 'operations:access_request_list' %}">← Access requests</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ req.user.get_full_name|default:req.user.username }}</h1>
+    <p class="muted">Asked for <strong>{{ req.requested_role }}</strong> on {{ req.created_at|date:"D d M Y H:i" }}</p>
+  </div>
+  <div class="status-pill">{{ req.get_status_display }}</div>
+</div>
+<div class="grid-2">
+  <section class="card">
+    <h2>Who they are</h2>
+    <table class="table compact kv"><tbody>
+      <tr><th>Username</th><td>{{ req.user.username }}</td></tr>
+      <tr><th>Email</th><td>{{ req.user.email }}</td></tr>
+      <tr><th>Phone</th><td>{{ req.phone|default:"-" }}</td></tr>
+      <tr><th>Organisation</th><td>{{ req.organisation }}</td></tr>
+      <tr><th>Job title</th><td>{{ req.job_title|default:"-" }}</td></tr>
+      <tr><th>Role asked for</th><td>{{ req.requested_role }}<div class="muted small">{{ requested_role_desc }}</div></td></tr>
+      <tr><th>Why they need access</th><td>{{ req.justification|linebreaksbr }}</td></tr>
+    </tbody></table>
+    <p class="muted small">Check that this person works for the organisation they named and that the role matches their job. Give the smallest role that lets them do their work.</p>
+  </section>
+  <section class="card">
+    {% if form %}
+      <h2>Decision</h2>
+      <form method="post" class="stack">
+        {% csrf_token %}
+        <fieldset class="radio-row"><legend>Decision</legend>
+          {% for radio in form.decision %}<label>{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
+        </fieldset>
+        {% with f=form.role %}{% include "registration/_field.html" %}{% endwith %}
+        {% with f=form.note %}{% include "registration/_field.html" %}{% endwith %}
+        {% if not user.is_superuser %}<p class="muted small">Only a superuser can grant the Data Administrator role.</p>{% endif %}
+        <button class="btn btn-primary" type="submit">Save decision</button>
+      </form>
+    {% else %}
+      <h2>Decision record</h2>
+      <table class="table compact kv"><tbody>
+        <tr><th>Outcome</th><td>{{ req.get_status_display }}</td></tr>
+        {% if req.granted_role %}<tr><th>Role granted</th><td>{{ req.granted_role }}</td></tr>{% endif %}
+        <tr><th>By</th><td>{{ req.reviewed_by|default:"-" }}</td></tr>
+        <tr><th>At</th><td>{{ req.reviewed_at|date:"D d M Y H:i" }}</td></tr>
+        <tr><th>Note</th><td>{{ req.review_note|default:"-" }}</td></tr>
+      </tbody></table>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

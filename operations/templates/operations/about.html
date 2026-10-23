@@ -1,0 +1,42 @@
+{% extends "operations/base.html" %}
+{% block title %}About and scope{% endblock %}
+{% block content %}
+<h1>About Smart PODSS</h1>
+<p>A prototype Smart Port Operations Decision Support System, built from the TBPM report (v1.1, 22 October 2026). It turns authorized operational data into timely, explainable decision support for congestion and truck-turnaround management.</p>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>TBPM actor chain</h2>
+    <ol class="chain">
+      <li><strong>Cargo owner / importer:</strong> cargo details, priorities, delivery requirements</li>
+      <li><strong>Shipping line / agent:</strong> vessel ETA, manifest/container details</li>
+      <li><strong>Port / terminal operator:</strong> berth/yard plans, capacity, equipment, gate and queue status</li>
+      <li><strong>Truck operator / dispatcher:</strong> appointments, dispatch, gate-in/out</li>
+      <li><strong>Customs and relevant agencies:</strong> declaration, inspection, hold/release status</li>
+      <li><strong>Cargo owner / consignee:</strong> pickup coordination, delivery confirmation</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>How decisions are made</h2>
+    <ol>
+      <li>Authorized records are ingested, timestamped and checked for missing, stale or conflicting data.</li>
+      <li>A transparent rule-based score estimates congestion risk per window. No machine-learning prediction is claimed.</li>
+      <li>For high/critical windows, rules propose ranked actions with rationale, assumptions, trade-offs and confidence.</li>
+      <li>An operations planner accepts, edits or rejects each one, with a recorded reason.</li>
+      <li>Outcomes are compared with forecasts and baseline KPIs.</li>
+    </ol>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Roles</h2>
+  <table class="table compact"><tbody>
+    {% for role, desc in role_descriptions.items %}<tr><th>{{ role }}</th><td>{{ desc }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+
+<section class="card">
+  <h2>Explicitly out of scope</h2>
+  <p>No bank, payment gateway, financing, fee/duty payment, credit assessment or monetary transaction feature. PODSS does not make customs or agency release decisions and has no autonomous control: every operational change requires human approval.</p>
+</section>
+{% endblock %}

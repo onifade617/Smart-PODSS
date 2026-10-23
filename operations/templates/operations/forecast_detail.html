@@ -1,0 +1,57 @@
+{% extends "operations/base.html" %}
+{% load podss_tags %}
+{% block title %}Forecast {{ f.window_start|date:"D H:i" }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'operations:dashboard' %}">← Dashboard</a></p>
+<div class="page-head">
+  <div>
+    <h1>Window {{ f.window_start|date:"D d M H:i" }}-{{ f.window_end|date:"H:i" }}</h1>
+    <p class="muted">{{ f.terminal }} · generated {{ f.generated_at|date:"D d M H:i" }} · method <code>{{ f.method }}</code></p>
+  </div>
+  <div>{% include "operations/_risk.html" with level=f.risk_level label=f.get_risk_level_display %} <span class="muted">· {{ f.get_confidence_display }} confidence</span></div>
+</div>
+
+<section class="card">
+  <h2>How this was calculated</h2>
+  <p>{{ f.rationale }}</p>
+  <table class="table compact kv">
+    <tbody>
+      <tr><th>Scheduled appointments</th><td>{{ f.scheduled_appointments }}</td></tr>
+      <tr><th>Show-up rate</th><td>{% widthratio f.inputs.show_rate 1 100 %}% ({{ f.inputs.show_rate_basis }}, {{ f.inputs.history_sample }} past appointments)</td></tr>
+      <tr><th>Queue carried in</th><td>{{ f.inputs.queue_carryover }}</td></tr>
+      <tr><th>Expected arrivals</th><td>{{ f.expected_arrivals|floatformat:1 }} (range {{ f.expected_low|floatformat:0 }}-{{ f.expected_high|floatformat:0 }})</td></tr>
+      <tr><th>Capacity</th><td>{{ f.capacity|floatformat:1 }} trucks = {{ f.inputs.lanes_open }} lanes × {{ f.inputs.trucks_per_lane_hour }}/h × {{ f.inputs.hours_in_window }} h × {% widthratio f.inputs.equipment_factor 1 100 %}% equipment</td></tr>
+      <tr><th>Utilisation</th><td>{{ f.utilisation_pct }}%</td></tr>
+      <tr><th>Yard occupancy</th><td>{% if f.inputs.yard_occupancy_pct is not None %}{{ f.inputs.yard_occupancy_pct }}%{% else %}unknown{% endif %}</td></tr>
+      <tr><th>Terminal status used</th><td>{{ f.inputs.status_observed_at|isodt|date:"D d M H:i"|default:"none" }} {% if not f.inputs.status_fresh %}<strong>(stale)</strong>{% endif %}</td></tr>
+    </tbody>
+  </table>
+  <p class="muted small">Risk levels: below 75% low · 75-90% medium · 90-105% high · above 105% critical. Yard occupancy at or above 90% raises the level by one.</p>
+</section>
+
+<section class="card">
+  <h2>Recommendations from this forecast</h2>
+  {% for r in recommendations %}
+    <div class="rec-row"><a href="{% url 'operations:recommendation_detail' r.pk %}">#{{ r.rank }} · {{ r.title }}</a> <span class="muted small">· {{ r.get_status_display }}</span></div>
+  {% empty %}<p class="muted">None: risk is below the action threshold.</p>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>Appointments now in this window</h2>
+  <table class="table compact">
+    <thead><tr><th>Ref</th><th>Slot</th><th>Truck</th><th>Operator</th><th>Container</th><th>Priority</th><th>Cargo status</th><th>Truck status</th></tr></thead>
+    <tbody>
+    {% for a in appointments %}
+      <tr>
+        <td>{{ a.reference }}</td><td>{{ a.window_start|date:"H:i" }}</td><td>{{ a.truck_plate }}</td><td>{{ a.haulier }}</td>
+        <td>{{ a.cargo.container_id|default:"-" }}</td><td>{{ a.cargo.get_priority_display|default:"-" }}</td>
+        <td class="small">{% if a.cargo %}{% if a.cargo.is_collectable %}Collectable{% else %}{{ a.cargo.get_readiness_display }} · {{ a.cargo.get_clearance_display }}{% endif %}{% endif %}</td>
+        <td>{{ a.get_status_display }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="8" class="muted">No appointments.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "operations/base.html" %}
+{% block title %}Vessels{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Vessels</h1>
+  <form method="get" class="filters">
+    <select name="status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+</div>
+<table class="table">
+  <thead><tr><th>Vessel ID</th><th>Name</th><th>Shipping agent</th><th>Planned</th><th>ETA</th><th>ATA</th><th>Status</th><th>Last updated</th></tr></thead>
+  <tbody>
+  {% for v in page %}
+    <tr>
+      <td>{{ v.vessel_ref }}</td><td>{{ v.name }}</td><td>{{ v.shipping_agent|default:"-" }}</td>
+      <td>{{ v.planned_arrival|date:"d M H:i" }}</td><td>{{ v.eta|date:"d M H:i"|default:"-" }}</td><td>{{ v.ata|date:"d M H:i"|default:"-" }}</td>
+      <td>{{ v.get_status_display }}</td>
+      <td class="small {% if v.stale %}stale{% endif %}">{{ v.last_updated|date:"d M H:i" }}{% if v.stale %} · stale{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="8" class="muted">No vessels.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "operations/_pagination.html" %}
+{% endblock %}

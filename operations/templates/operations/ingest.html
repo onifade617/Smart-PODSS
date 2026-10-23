@@ -1,0 +1,30 @@
+{% extends "operations/base.html" %}
+{% block title %}Upload data{% endblock %}
+{% block content %}
+<h1>Upload operational data</h1>
+<p class="muted">CSV import from an authorized source. Rows are matched on their identifier and updated; only columns present in the file are changed. If any row fails validation nothing is imported.</p>
+
+<div class="grid-2">
+  <section class="card">
+    <form method="post" enctype="multipart/form-data" class="stack">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary" type="submit">Validate and import</button>
+    </form>
+    {% if result and result.errors %}
+      <h3>Problems found</h3>
+      <ul class="errors">{% for e in result.errors|slice:":100" %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% if result.errors|length > 100 %}<p class="muted small">…and {{ result.errors|length|add:"-100" }} more.</p>{% endif %}
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Templates</h2>
+    <p class="muted small">Datetimes in ISO 8601 (e.g. <code>2026-10-23 14:00</code>); times without an offset are read as local time.</p>
+    {% for key, label, header in templates %}
+      <h3>{{ label }}</h3>
+      <code class="block">{{ header }}</code>
+      <a class="small" href="{% url 'operations:ingest_template' key %}">Download template</a>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
