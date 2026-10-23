@@ -1,24 +1,21 @@
 # Render Blueprint: New > Blueprint, then pick this repository.
-databases:
-  - name: smart-podss-db
-    databaseName: podss
-    user: podss
-    plan: free
+# The database is external (e.g. Neon or Supabase free PostgreSQL); paste its
+# connection string as DATABASE_URL when Render asks for it.
 
 services:
   - type: web
     name: smart-podss
     runtime: python
     plan: free
+    region: oregon  # keep the database in the same region (Neon: AWS US West 2 / Oregon)
     buildCommand: ./build.sh
     startCommand: gunicorn podss.wsgi:application --workers 2 --timeout 120
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
+      # postgresql://user:password@host/dbname?sslmode=require
       - key: DATABASE_URL
-        fromDatabase:
-          name: smart-podss-db
-          property: connectionString
+        sync: false
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DJANGO_DEBUG
