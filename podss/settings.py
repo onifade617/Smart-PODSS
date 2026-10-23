@@ -54,6 +54,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "operations.demo.PublicDemoMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -150,6 +151,9 @@ PODSS = {
     "SHADOW_MODE": env_bool("PODSS_SHADOW_MODE", False),
     # Start of the pilot period; KPIs are split into baseline (before) and pilot (after).
     "PILOT_START": os.environ.get("PODSS_PILOT_START", ""),
+    # Public read-only demo for visitors who are not signed in. Only active while
+    # every data source is synthetic (see operations/demo.py).
+    "PUBLIC_DEMO": env_bool("PODSS_PUBLIC_DEMO", True),
     # Records older than this multiple of their source's refresh interval are flagged stale.
     "STALE_FACTOR": float(os.environ.get("PODSS_STALE_FACTOR", 1.5)),
 }

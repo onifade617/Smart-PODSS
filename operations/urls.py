@@ -5,7 +5,8 @@ from . import views
 app_name = "operations"
 
 urlpatterns = [
-    path("", views.dashboard, name="dashboard"),
+    path("", views.home, name="home"),
+    path("dashboard/", views.dashboard, name="dashboard"),
     path("forecast/run/", views.run_forecast, name="run_forecast"),
     path("forecast/<int:pk>/", views.forecast_detail, name="forecast_detail"),
     path("recommendations/", views.recommendation_list, name="recommendation_list"),

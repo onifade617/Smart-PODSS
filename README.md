@@ -44,9 +44,9 @@ The repo includes a Render Blueprint ([render.yaml](render.yaml)) for the web se
    - `PODSS_DEMO_PASSWORD`: the password for the demo users (`planner`, `dispatcher` and so on).
 4. Click **Apply**. The build ([build.sh](build.sh)) installs dependencies, collects static files, runs migrations, creates the admin account and loads the demo data.
 
-Reviewer access: set `PODSS_REVIEWER_PASSWORD` to create a read-only `reviewer` login (Viewer role) on every deploy, for programme assessors. It can view every screen but cannot upload data, run forecasts, decide on recommendations or approve users. You can also run `python manage.py ensure_reviewer --password ...` locally.
+**Public read-only demo.** Visitors who are not signed in see a landing page at `/` and can click **Explore the live demo** to browse every screen with Viewer (read-only) rights, with no login. Nothing can be changed: forecasts, decisions, uploads, the audit trail and access approvals stay blocked. The demo is controlled by `PODSS_PUBLIC_DEMO` (on by default) and **switches itself off as soon as any non-synthetic data source exists**, so real operational data is never public. Sign-in and sign-up still work as normal for staff.
 
-Visitors who are not signed in see a public landing page at `/` that explains the system with screenshots and shows no operational data.
+Optional reviewer login: set `PODSS_REVIEWER_PASSWORD` to create a read-only `reviewer` account (Viewer role), for example if the public demo is turned off.
 
 Notes:
 - `PODSS_SEED_DEMO=1` reloads the synthetic demo data on **every** deploy, which also wipes operational data. Set it to `0` in the service's Environment settings once you load real data.

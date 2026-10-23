@@ -11,14 +11,14 @@
 
 <header class="l-header">
   <div class="l-wrap l-header-row">
-    <a class="brand" href="{% url 'operations:dashboard' %}">Smart PODSS</a>
+    <a class="brand" href="{% url 'operations:home' %}">Smart PODSS</a>
     <nav class="l-nav" aria-label="Page sections">
       <a href="#how">How it works</a>
       <a href="#screens">See the app</a>
       <a href="#who">Who it's for</a>
       <a href="#trust">Built responsibly</a>
     </nav>
-    <a class="btn btn-primary" href="{% url 'login' %}">Sign in</a>
+    {% if public_demo %}<a class="btn btn-primary" href="{% url 'operations:dashboard' %}">Explore the demo</a>{% else %}<a class="btn btn-primary" href="{% url 'login' %}">Sign in</a>{% endif %}
   </div>
 </header>
 
@@ -30,8 +30,13 @@
         <h1>See port congestion coming, and act before the queues form.</h1>
         <p class="l-lead">Smart PODSS is a decision support system for port operations. It brings together ship arrivals, terminal capacity, truck bookings and cargo clearance in one shared view, warns when a time window is heading for congestion, and recommends practical actions that an authorised operator approves.</p>
         <div class="l-cta">
-          <a class="btn btn-primary btn-lg" href="{% url 'login' %}">Sign in to the live demo</a>
+          {% if public_demo %}
+          <a class="btn btn-primary btn-lg" href="{% url 'operations:dashboard' %}">Explore the live demo</a>
+          <a class="btn btn-lg" href="{% url 'login' %}">Sign in</a>
+          {% else %}
+          <a class="btn btn-primary btn-lg" href="{% url 'login' %}">Sign in</a>
           <a class="btn btn-lg" href="{% url 'signup' %}">Request access</a>
+          {% endif %}
         </div>
         <p class="l-note">Working prototype running on clearly labelled <strong>synthetic data</strong>. Figures in the demo are not achieved results.</p>
       </div>
@@ -119,10 +124,14 @@
     <div class="l-wrap l-reviewer-box">
       <div>
         <h2>Reviewing Smart PODSS?</h2>
-        <p>Sign in with the <strong>reviewer</strong> account details provided in our application. The reviewer account is read-only: you can explore every screen without changing anything.</p>
+        {% if public_demo %}
+        <p><strong>No login needed.</strong> Open the live demo to explore the dashboard, congestion forecasts, recommendations, cargo, trucks and KPIs. The demo is read-only and uses synthetic data, so nothing you click can change anything.</p>
+        {% else %}
+        <p>Sign in with the account details provided in our application to explore the system.</p>
+        {% endif %}
         <p class="l-note">The demo server sleeps when idle, so the first page can take up to a minute to load.</p>
       </div>
-      <a class="btn btn-primary btn-lg" href="{% url 'login' %}">Sign in</a>
+      {% if public_demo %}<a class="btn btn-primary btn-lg" href="{% url 'operations:dashboard' %}">Explore the live demo</a>{% else %}<a class="btn btn-primary btn-lg" href="{% url 'login' %}">Sign in</a>{% endif %}
     </div>
   </section>
 </main>

@@ -34,6 +34,10 @@ services:
         value: "1"
       - key: PODSS_DEMO_PASSWORD
         sync: false
-      # Read-only reviewer login (username "reviewer", Viewer role).
+      # Public read-only demo: visitors browse without logging in. Switches itself
+      # off automatically once any non-synthetic data source exists.
+      - key: PODSS_PUBLIC_DEMO
+        value: "1"
+      # Optional read-only reviewer login (username "reviewer", Viewer role).
       - key: PODSS_REVIEWER_PASSWORD
         sync: false

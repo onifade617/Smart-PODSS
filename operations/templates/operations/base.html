@@ -13,13 +13,18 @@
     <strong>Prototype - synthetic data.</strong> Records are generated for demonstration and are not real port data. Figures shown are not achieved results.
   </div>
   {% endif %}
+  {% if public_demo %}
+  <div class="banner banner-shadow" role="status">
+    <strong>Public demo - read-only.</strong> You can explore every screen; nothing can be changed. Staff can <a href="{% url 'login' %}">sign in</a> to work in the system.
+  </div>
+  {% endif %}
   {% if shadow_mode %}
   <div class="banner banner-shadow" role="status">
     <strong>Shadow mode.</strong> Decisions are logged for evaluation but not applied to appointments.
   </div>
   {% endif %}
   <header class="topbar">
-    <a class="brand" href="{% url 'operations:dashboard' %}">Smart PODSS</a>
+    <a class="brand" href="{% if public_demo %}{% url 'operations:home' %}{% else %}{% url 'operations:dashboard' %}{% endif %}">Smart PODSS</a>
     <nav class="nav">
       {% url 'operations:dashboard' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Dashboard</a>
       {% url 'operations:recommendation_list' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Recommendations{% if pending_recommendations %} <span class="count">{{ pending_recommendations }}</span>{% endif %}</a>
@@ -33,8 +38,14 @@
       {% if can_view_audit %}{% url 'operations:audit_log' as u %}<a href="{{ u }}" {% if request.path == u %}aria-current="page"{% endif %}>Audit</a>{% endif %}
     </nav>
     <div class="user">
+      {% if public_demo %}
+      <span class="muted">Public demo · read-only</span>
+      <a href="{% url 'signup' %}">Request access</a>
+      <a class="btn btn-primary btn-sm" href="{% url 'login' %}">Sign in</a>
+      {% else %}
       <span class="muted">{{ user.get_username }}{% if user_roles %} · {{ user_roles|join:", " }}{% endif %}</span>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Sign out</button></form>
+      {% endif %}
     </div>
   </header>
 {% endif %}

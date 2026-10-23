@@ -7,9 +7,11 @@ from .models import AccessRequest, DataSource, Recommendation
 def podss(request):
     if not request.user.is_authenticated:
         return {}
+    public_demo = getattr(request, "public_demo", False)
     user_roles = roles.user_roles(request.user)
     can_approve = bool(user_roles & roles.CAN_APPROVE_ACCESS)
     return {
+        "public_demo": public_demo,
         "can_approve_access": can_approve,
         "pending_access_requests": AccessRequest.objects.filter(status=AccessRequest.Status.PENDING).count()
         if can_approve else 0,

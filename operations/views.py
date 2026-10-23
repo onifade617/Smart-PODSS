@@ -39,10 +39,15 @@ def _paginate(request, qs, per_page=50):
     return Paginator(qs, per_page).get_page(request.GET.get("page"))
 
 
+def home(request):
+    """Landing page for visitors; signed-in users go straight to the dashboard."""
+    if request.user.is_authenticated and not request.public_demo:
+        return redirect("operations:dashboard")
+    return render(request, "operations/landing.html", {"public_demo": request.public_demo})
+
+
+@login_required
 def dashboard(request):
-    if not request.user.is_authenticated:
-        # Public landing page; it shows no operational data.
-        return render(request, "operations/landing.html")
     terminal, terminals = _terminal(request)
     if terminal is None:
         return _no_terminal(request)
@@ -295,7 +300,7 @@ def about(request):
 
 
 def signup(request):
-    if request.user.is_authenticated:
+    if request.user.is_authenticated and not getattr(request, "public_demo", False):
         return redirect("operations:dashboard")
     form = SignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
