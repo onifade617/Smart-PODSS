@@ -7,7 +7,7 @@ services:
     name: smart-podss
     runtime: python
     plan: free
-    region: oregon  # keep the database close by (Supabase: West US)
+    region: frankfurt  # close to the Supabase database (eu-west-2, London) and to users in Nigeria
     buildCommand: ./build.sh
     startCommand: gunicorn podss.wsgi:application --workers 2 --timeout 120
     envVars:
