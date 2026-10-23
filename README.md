@@ -36,7 +36,7 @@ Synthetic data is anchored to the moment you seed it. Re-run `seed_demo` to refr
 
 The repo includes a Render Blueprint ([render.yaml](render.yaml)) for the web service. The database is an external PostgreSQL, because Render allows only one free database per account.
 
-1. Create a free PostgreSQL database at [Neon](https://neon.tech) in region **AWS US West 2 (Oregon)**, the same region as the Render service. Copy its **direct** (non-pooled) connection string. It looks like `postgresql://user:password@ep-xxx.us-west-2.aws.neon.tech/neondb?sslmode=require`.
+1. Create a free PostgreSQL database at [Supabase](https://supabase.com): **New project**, region **West US** (close to the Render service), and use **Generate a password** so it has no special characters. When it is ready, click **Connect** and copy the **Session pooler** connection string (Render cannot reach Supabase's direct, IPv6-only address). Replace `[YOUR-PASSWORD]` with your password and add `?sslmode=require` to the end. It looks like `postgresql://postgres.abcd1234:PASSWORD@aws-0-us-west-1.pooler.supabase.com:5432/postgres?sslmode=require`.
 2. In Render, click **New > Blueprint** (or **Manual sync** on an existing blueprint) and pick this repository.
 3. Fill in the values Render asks for:
    - `DATABASE_URL`: the connection string from step 1.
