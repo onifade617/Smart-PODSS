@@ -20,10 +20,12 @@ def env_bool(name, default=False):
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
-# Render sets RENDER=true; treat that as production unless told otherwise.
+# Render sets RENDER=true; Vercel sets VERCEL=1. Either means production.
 ON_RENDER = env_bool("RENDER")
+ON_VERCEL = env_bool("VERCEL")
+ON_PRODUCTION = ON_RENDER or ON_VERCEL
 
-DEBUG = env_bool("DJANGO_DEBUG", not ON_RENDER)
+DEBUG = env_bool("DJANGO_DEBUG", not ON_PRODUCTION)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
     "django-insecure-dev-only-change-me-before-any-pilot-deployment" if DEBUG else None
 )
@@ -36,6 +38,11 @@ RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
     CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+# Vercel sets VERCEL_URL to the deployment's hostname (e.g. smart-podss.vercel.app).
+VERCEL_URL = os.environ.get("VERCEL_URL")
+if VERCEL_URL:
+    ALLOWED_HOSTS.append(VERCEL_URL)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{VERCEL_URL}")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

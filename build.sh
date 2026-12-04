@@ -3,9 +3,9 @@
 # create an admin account and load demo data.
 set -o errexit
 
-# On Render, refuse to fall back to SQLite: its disk is wiped on every restart.
-if [ -n "$RENDER" ] && [ -z "$DATABASE_URL" ]; then
-  echo "ERROR: DATABASE_URL is not set. Paste your PostgreSQL connection string in the service's Environment settings." >&2
+# On Render or Vercel, refuse to fall back to SQLite.
+if { [ -n "$RENDER" ] || [ -n "$VERCEL" ]; } && [ -z "$DATABASE_URL" ]; then
+  echo "ERROR: DATABASE_URL is not set. Add your PostgreSQL connection string in the hosting provider's environment settings." >&2
   exit 1
 fi
 
