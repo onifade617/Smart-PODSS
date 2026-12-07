@@ -10,7 +10,7 @@ forecast truck arrivals exceed gate capacity and some cargo is not yet ready.
 """
 
 import random
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.contrib.auth.models import Group, User
 from django.core.management.base import BaseCommand
@@ -48,6 +48,11 @@ class Command(BaseCommand):
         parser.add_argument("--password", default="podss-demo-2026", help="Password for all demo users.")
         parser.add_argument("--keep", action="store_true", help="Do not wipe existing operational data first.")
         parser.add_argument(
+            "--now", default=None,
+            help="Override the reference datetime (ISO 8601, e.g. 2026-12-08T08:00:00). "
+                 "Defaults to the actual current time. Useful to seed data anchored to a future date.",
+        )
+        parser.add_argument(
             "--near-term-only", action="store_true",
             help=(
                 "Refresh only the near-term scenario (current vessels, upcoming appointments, "
@@ -58,7 +63,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         self.rng = random.Random(opts["seed"])
-        self.now = timezone.now().replace(second=0, microsecond=0)
+        if opts["now"]:
+            naive = datetime.fromisoformat(opts["now"])
+            self.now = timezone.make_aware(naive).replace(second=0, microsecond=0)
+        else:
+            self.now = timezone.now().replace(second=0, microsecond=0)
 
         if opts["near_term_only"]:
             self._handle_near_term_only()
