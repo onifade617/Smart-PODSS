@@ -38,11 +38,14 @@ RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
     CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
-# Vercel sets VERCEL_URL to the deployment's hostname (e.g. smart-podss.vercel.app).
-VERCEL_URL = os.environ.get("VERCEL_URL")
-if VERCEL_URL:
-    ALLOWED_HOSTS.append(VERCEL_URL)
-    CSRF_TRUSTED_ORIGINS.append(f"https://{VERCEL_URL}")
+# Vercel sets VERCEL_URL to the per-deployment hostname and
+# VERCEL_PROJECT_PRODUCTION_URL to the stable production hostname.
+for _vercel_host in filter(None, [
+    os.environ.get("VERCEL_URL"),
+    os.environ.get("VERCEL_PROJECT_PRODUCTION_URL"),
+]):
+    ALLOWED_HOSTS.append(_vercel_host)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{_vercel_host}")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
