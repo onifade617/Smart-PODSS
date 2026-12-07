@@ -47,10 +47,23 @@ class Command(BaseCommand):
         parser.add_argument("--seed", type=int, default=42)
         parser.add_argument("--password", default="podss-demo-2026", help="Password for all demo users.")
         parser.add_argument("--keep", action="store_true", help="Do not wipe existing operational data first.")
+        parser.add_argument(
+            "--near-term-only", action="store_true",
+            help=(
+                "Refresh only the near-term scenario (current vessels, upcoming appointments, "
+                "terminal status, forecasts, recommendations) without touching the historical "
+                "baseline or demo users. Safe to run mid-demo to reset future-dated data."
+            ),
+        )
 
     def handle(self, *args, **opts):
         self.rng = random.Random(opts["seed"])
         self.now = timezone.now().replace(second=0, microsecond=0)
+
+        if opts["near_term_only"]:
+            self._handle_near_term_only()
+            return
+
         with transaction.atomic():
             if not opts["keep"]:
                 self._wipe()
@@ -79,6 +92,65 @@ class Command(BaseCommand):
         self.stdout.write("Demo users (password: %s):" % opts["password"])
         for username, role in DEMO_USERS:
             self.stdout.write(f"  {username:<11} {role}")
+
+    def _handle_near_term_only(self):
+        """Refresh only the near-term scenario, leaving historical data and users intact."""
+        self.terminal = Terminal.objects.filter(code="PILOT-T1").first()
+        if not self.terminal:
+            self.stderr.write(self.style.ERROR(
+                "No PILOT-T1 terminal found. Run seed_demo without --near-term-only first."
+            ))
+            return
+
+        cutoff = self.now - timedelta(days=1)
+
+        with transaction.atomic():
+            # Remove all recommendations and forecasts (regenerated in full below).
+            Recommendation.objects.all().delete()
+            RiskForecast.objects.all().delete()
+
+            # Remove current/future vessels (not departed) and their cargo.
+            live_vessel_ids = list(
+                Vessel.objects.exclude(status=Vessel.Status.DEPARTED).values_list("pk", flat=True)
+            )
+            Cargo.objects.filter(vessel_id__in=live_vessel_ids).delete()
+            Vessel.objects.filter(pk__in=live_vessel_ids).delete()
+
+            # Remove appointments and linked cargo from the last day onward.
+            future_appt_ids = list(
+                TruckAppointment.objects.filter(window_start__gte=cutoff).values_list("pk", flat=True)
+            )
+            future_cargo_ids = list(
+                TruckAppointment.objects.filter(pk__in=future_appt_ids)
+                .exclude(cargo=None).values_list("cargo_id", flat=True)
+            )
+            TruckAppointment.objects.filter(pk__in=future_appt_ids).delete()
+            Cargo.objects.filter(pk__in=future_cargo_ids).delete()
+
+            # Remove ON_VESSEL cargo left over without an appointment.
+            Cargo.objects.filter(readiness=Cargo.Readiness.ON_VESSEL).delete()
+
+            # Remove the synthetic "current" terminal status record.
+            TerminalStatus.objects.filter(observed_at__gte=cutoff).delete()
+
+            # Seed the counter above the highest existing one to avoid collisions.
+            self.counter = max(
+                TruckAppointment.objects.count(),
+                Cargo.objects.count(),
+            ) + 1
+
+            self._sources()
+            self._current_vessels()
+            self._near_term()
+            self._quality_examples()
+            fcs = forecasting.run_forecast(self.terminal, now=self.now)
+
+        recs = Recommendation.objects.filter(status=Recommendation.Status.PENDING).count()
+        self.stdout.write(self.style.SUCCESS(
+            f"Near-term scenario refreshed: {recs} pending recommendation(s), "
+            f"{sum(f.risk_level in ('high', 'critical') for f in fcs)} high/critical window(s) ahead. "
+            f"Historical baseline preserved."
+        ))
         self.stdout.write("  admin       superuser (Django admin; existing password kept if it already existed)")
 
     # --- setup -------------------------------------------------------------
