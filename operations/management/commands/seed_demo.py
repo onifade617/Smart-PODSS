@@ -142,11 +142,20 @@ class Command(BaseCommand):
             # Remove the synthetic "current" terminal status record.
             TerminalStatus.objects.filter(observed_at__gte=cutoff).delete()
 
-            # Seed the counter above the highest existing one to avoid collisions.
+            # Seed the counter above the highest numeric suffix used in any existing
+            # container ID (XXXXX0000000) or appointment reference (APT000000).
+            import re as _re
+            def _max_suffix(qs, field):
+                val = qs.order_by(f"-{field}").values_list(field, flat=True).first()
+                if val:
+                    m = _re.search(r"\d+$", val)
+                    if m:
+                        return int(m.group())
+                return 0
             self.counter = max(
-                TruckAppointment.objects.count(),
-                Cargo.objects.count(),
-            ) + 1
+                _max_suffix(Cargo.objects, "container_id"),
+                _max_suffix(TruckAppointment.objects, "reference"),
+            ) + 500
 
             self._sources()
             self._current_vessels()
