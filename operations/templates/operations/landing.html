@@ -27,8 +27,8 @@
     <div class="l-wrap l-hero-grid">
       <div>
         <p class="l-eyebrow">Port Digitisation · Smart Port Solutions</p>
-        <h1>See port congestion coming, and act before the queues form.</h1>
-        <p class="l-lead">Smart PODSS is a decision support system for port operations. It brings together ship arrivals, terminal capacity, truck bookings and cargo clearance in one shared view, warns when a time window is heading for congestion, and recommends practical actions that an authorised operator approves.</p>
+        <h1>Nigeria's ports have digitised data collection. Smart PODSS turns that data into decisions.</h1>
+        <p class="l-lead">NPA's PCS, the Eto truck system, and digital manifests collect the data. Smart PODSS is the intelligence layer on top — it forecasts congestion windows, explains why they form, and recommends ranked actions. An authorised operator approves every change. Nothing moves without a human decision.</p>
         <div class="l-cta">
           {% if public_demo %}
           <a class="btn btn-primary btn-lg" href="{% url 'operations:dashboard' %}">Explore the live demo</a>
@@ -50,24 +50,51 @@
   <section class="l-section">
     <div class="l-wrap">
       <h2>The problem</h2>
-      <p class="l-sub">Information about vessels, terminals, trucks and clearance is often spread across systems, calls and emails, so congestion is handled after it happens.</p>
+      <p class="l-sub">Nigeria's ports have invested in digitisation. The gap is not data — it is what happens to that data between collection and action.</p>
       <div class="l-cards l-cards-3">
-        <div class="l-card"><h3>Fragmented, late information</h3><p>Each party holds one piece of the picture. When an arrival time or release status changes, others find out late.</p></div>
-        <div class="l-card"><h3>Truck arrivals bunch together</h3><p>Too many trucks arrive in the same few hours. Queues build at the gate and spill onto access roads.</p></div>
-        <div class="l-card"><h3>Trucks arrive before cargo is ready</h3><p>Drivers queue for containers still under inspection or on hold, making wasted trips and blocking the gate.</p></div>
+        <div class="l-card"><h3>Data exists, but no intelligence layer</h3><p>NPA's PCS, Eto, and digital manifests collect and route information. None of them tell an operations manager what to do with it, or how much time is left before a window overloads.</p></div>
+        <div class="l-card"><h3>Truck arrivals bunch together</h3><p>Too many trucks arrive in the same few hours. Queues build at the gate and spill onto access roads — even when the data to predict this was available hours earlier.</p></div>
+        <div class="l-card"><h3>Trucks arrive before cargo is ready</h3><p>Drivers queue for containers still under inspection or on hold, making wasted trips and blocking the gate. The mismatch is visible in the data; it just isn't acted on.</p></div>
       </div>
     </div>
   </section>
 
   <section class="l-section l-alt" id="how">
     <div class="l-wrap">
-      <h2>How it works</h2>
-      <p class="l-sub">Four steps, from data to decision. The system advises; people decide.</p>
+      <h2>Where Smart PODSS fits</h2>
+      <p class="l-sub">Nigeria's port digitisation stack has a missing layer. Smart PODSS fills it.</p>
+      <div class="l-stack-diagram">
+        <div class="l-stack-row l-stack-exists">
+          <span class="l-stack-label">Data collection (exists)</span>
+          <div class="l-stack-items">
+            <span>NPA Port Community System</span>
+            <span>Eto Truck Call-up</span>
+            <span>Digital Manifests</span>
+            <span>NSW Single Window</span>
+          </div>
+        </div>
+        <div class="l-stack-row l-stack-gap">
+          <span class="l-stack-label">Intelligence layer</span>
+          <div class="l-stack-items l-stack-podss">
+            <span>Smart PODSS — forecasts congestion, explains risk, recommends actions</span>
+          </div>
+        </div>
+        <div class="l-stack-row l-stack-exists">
+          <span class="l-stack-label">Human decision (always)</span>
+          <div class="l-stack-items">
+            <span>Operations planner approves every change</span>
+            <span>KPIs measured against baseline</span>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:3rem;">The workflow</h2>
+      <p class="l-sub">From raw data to a recorded operational decision, in four steps.</p>
       <ol class="l-steps">
-        <li><span class="l-step-n">1</span><h3>Collect and check</h3><p>Authorised data on ships, gate and yard status, truck bookings and clearance is loaded and checked for missing, stale or conflicting records.</p></li>
-        <li><span class="l-step-n">2</span><h3>Forecast congestion</h3><p>For each four-hour window, a transparent rule compares expected truck arrivals with gate and handling capacity, with a range and a confidence level.</p></li>
-        <li><span class="l-step-n">3</span><h3>Recommend actions</h3><p>For busy windows it proposes ranked actions, such as re-timing trucks whose cargo is not collectable, each with its reasons, assumptions and trade-offs.</p></li>
-        <li><span class="l-step-n">4</span><h3>People decide, results are measured</h3><p>An operations planner accepts, edits or rejects each one with a reason. Truck turnaround, queue time and forecast accuracy are tracked against a baseline.</p></li>
+        <li><span class="l-step-n">1</span><h3>Ingest and check</h3><p>Data from vessels, terminal status, truck bookings and clearance records is loaded and checked for missing, stale or conflicting entries before any forecast runs.</p></li>
+        <li><span class="l-step-n">2</span><h3>Forecast congestion risk</h3><p>For each four-hour window, a transparent rule compares expected truck arrivals with gate and handling capacity. The score, its confidence level and all inputs are shown — no black box.</p></li>
+        <li><span class="l-step-n">3</span><h3>Recommend ranked actions</h3><p>For high-risk windows, Smart PODSS proposes specific actions — such as re-timing trucks booked for cargo not yet collectable — each with its reasons, assumptions and trade-offs stated explicitly.</p></li>
+        <li><span class="l-step-n">4</span><h3>Planner decides; outcomes are measured</h3><p>An authorised operations planner accepts, edits or rejects each recommendation, with a recorded reason. Turnaround time, queue length and forecast accuracy are tracked against a pre-pilot baseline.</p></li>
       </ol>
     </div>
   </section>

@@ -18,6 +18,32 @@
   </div>
 </div>
 
+<nav class="pipeline-bar" aria-label="Decision pipeline status">
+  <div class="pipeline-step {% if dq.issues|length == 0 %}pipeline-done{% else %}pipeline-warn{% endif %}">
+    <span class="pipeline-num">1</span>
+    <span class="pipeline-label">Data checked</span>
+    <span class="pipeline-detail">{% if dq.issues|length == 0 %}No issues{% else %}{{ dq.issues|length }} issue{{ dq.issues|length|pluralize }}{% endif %}</span>
+  </div>
+  <span class="pipeline-arrow" aria-hidden="true">→</span>
+  <div class="pipeline-step {% if forecasts %}pipeline-done{% else %}pipeline-idle{% endif %}">
+    <span class="pipeline-num">2</span>
+    <span class="pipeline-label">Forecast run</span>
+    <span class="pipeline-detail">{% if forecast_generated_at %}{{ forecast_generated_at|date:"H:i" }}{% else %}Not yet{% endif %}</span>
+  </div>
+  <span class="pipeline-arrow" aria-hidden="true">→</span>
+  <div class="pipeline-step {% if open_recs %}pipeline-warn{% elif forecasts %}pipeline-done{% else %}pipeline-idle{% endif %}">
+    <span class="pipeline-num">3</span>
+    <span class="pipeline-label">Recommendations</span>
+    <span class="pipeline-detail">{% if open_recs %}{{ pending_recommendations }} awaiting you{% elif forecasts %}None needed{% else %}Run forecast first{% endif %}</span>
+  </div>
+  <span class="pipeline-arrow" aria-hidden="true">→</span>
+  <div class="pipeline-step {% if open_recs %}pipeline-action{% else %}pipeline-idle{% endif %}">
+    <span class="pipeline-num">4</span>
+    <span class="pipeline-label">Your decision</span>
+    <span class="pipeline-detail">{% if open_recs %}<a href="{% url 'operations:recommendation_list' %}">Review now →</a>{% else %}Nothing pending{% endif %}</span>
+  </div>
+</nav>
+
 {% if alerts %}
 <section class="alert-box" aria-label="Congestion alerts">
   <h2><span aria-hidden="true">▲</span> {{ alerts|length }} window{{ alerts|length|pluralize }} at high or critical congestion risk</h2>
